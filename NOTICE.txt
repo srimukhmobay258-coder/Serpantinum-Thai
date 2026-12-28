@@ -1,0 +1,7 @@
+Serpantinum is an upstream project by its respective authors. The upstream
+project identifies its license as GNU AGPL-3.0-or-later; consult the matching
+upstream release for its complete license terms.
+
+This community translation package is not an official Serpantinum release and
+is not endorsed by the upstream project. When redistributing translated or
+modified upstream material, follow the upstream license terms.

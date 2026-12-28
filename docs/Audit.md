@@ -1,33 +1,37 @@
-# Serpantinum Thai — รายงานตรวจสอบเริ่มต้น
+# Serpantinum Thai — release audit
 
-สถานะ: เก็บต้นฉบับที่ได้รับไว้เป็น baseline เพื่อป้องกันข้อมูลสูญหาย
+The repository now contains a user-level Linux installer and an auto-update
+timer package. It does not require root access.
 
-## ไฟล์ที่ได้รับ
-- `th.json` — ไฟล์คำแปลภาษาไทย
-- `add-th-language.patch` — patch เพิ่มรหัสภาษา `th` และชื่อภาษา `ไทย` ใน `I18n.qml`
+## Package contents
 
-## ผลตรวจสอบอัตโนมัติ
-- JSON parse: ผ่าน
-- จำนวนข้อความ (string values): 1952
-- จำนวนค่าว่าง: 0
-- จำนวนข้อความที่มี placeholder: 151
-- จำนวนรูปแบบ placeholder: 73
-- Duplicate JSON keys: 0
-- จำนวน languageCodes ใน patch: 25
-- จำนวน languageNames ใน patch: 25
-- จำนวนสมาชิกสองอาร์เรย์เท่ากัน: ใช่
-- รหัสภาษาใหม่: `th`
-- ชื่อภาษาใหม่: `ไทย`
+- `locales/th.json` — reviewed Thai baseline for Serpantinum 2.8.0
+- `upstream/en-2.7.2.json` and `upstream/en-2.8.0.json` — English snapshots used
+  to recognize exact source versions and retain matching translations
+- `tools/install-thai.py` — installs the current locale and syncs later versions
+- `tools/validate-th.py` — checks key structure and `{placeholder}` parity
+- `install.sh` and `uninstall.sh` — portable package and systemd user timer setup
 
-## ข้อจำกัดของการตรวจรอบนี้
-ยังไม่มีไฟล์ภาษาอังกฤษต้นฉบับของ Serpantinum รุ่นเดียวกัน จึงยังยืนยันไม่ได้ว่า key ครบทุกตัวหรือ placeholder ตรงกับต้นฉบับหรือไม่ และยังไม่ควรแก้ข้อความจำนวนมากโดยไม่มีข้อความต้นทางเทียบเคียง
+## Runtime behavior
 
-## แนวทางพัฒนารอบถัดไป
-1. เทียบ key และ placeholder กับ locale ภาษาอังกฤษของ commit/รุ่นเดียวกัน
-2. ตรวจคำศัพท์ UI ให้สม่ำเสมอ เช่น shell, compositor, daemon, launcher, dock, idle และ OSD
-3. ปรับสำนวนไทยให้สั้น ชัด และเหมาะกับข้อความ UI โดยไม่เปลี่ยนชื่อคำสั่ง ตัวแปร หรือชื่อผลิตภัณฑ์
-4. ตรวจความยาวข้อความในหน้าจอจริง โดยเฉพาะปุ่ม เมนู และคำอธิบาย
-5. ทดสอบโหลด locale ภาษาไทยใน Serpantinum และตรวจ log/runtime errors
+The installer follows `XDG_DATA_HOME` and `XDG_STATE_HOME`, defaulting to
+`~/.local/share` and `~/.local/state`. A systemd user timer checks every ten
+minutes. It keeps approved strings when the English source is unchanged and
+machine-translates new or changed strings through Google's Translate endpoint.
+Failed translations use English temporarily and retry later.
 
-## กติกาการรักษาต้นฉบับ
-ไฟล์ baseline จะไม่ถูกเขียนทับ การปรับปรุงทุกครั้งควรบันทึกเป็นรุ่นใหม่และแนบรายงานผลตรวจสอบ
+The updater writes a version tree only after validating the generated JSON. It
+backs up `I18n.qml` before adding the Thai selector entry. Upstream or user-owned
+`th.json` files with an unrecognized hash are left untouched.
+
+## Scope and limitations
+
+- Supports Serpantinum's versioned user installation with `current` pointing
+  into `versions/`.
+- Automatic checks need a systemd user manager. Other Linux setups can run the
+  Python updater manually after an update.
+- Translating new strings needs internet access. Source UI strings go to the
+  public Google Translate endpoint; no API key is used.
+- Machine-translated new text may need a Thai-language review.
+- Uninstalling removes the timer and package copy but leaves locale files and
+  selector changes inside Serpantinum version folders.
